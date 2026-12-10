@@ -5,6 +5,9 @@ import 'react-native-get-random-values';
 // SDK 0.5 signs through @noble/secp256k1's async hashes, which need crypto.subtle.
 // Must be installed before any module that imports @arkade-os/sdk is evaluated.
 import './src/modules/crypto-subtle-polyfill';
+// React Native's URL can't parse or edit `wss://` URLs, which nostr-tools normalizes for every
+// relay the Arkade swap client talks to (Lightning send).
+import './src/modules/ws-url-polyfill-install';
 import { LogBox } from 'react-native';
 
 // A failed Lightning history fetch must not cover the receive sheet during dev/Maestro.
