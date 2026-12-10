@@ -14,7 +14,10 @@ type StoredAsset = { assetId: string; amount: string | number | bigint };
  * 0.5 replaced the `intentTapLeafScript` proof leaf with `proofTapLeafScript` and the
  * `virtualStatus` blob with flat fields. `expiresAt` is a Date in memory, a timestamp here.
  */
-export type StoredVtxo = Omit<ExtendedVirtualCoin, 'createdAt' | 'expiresAt' | 'tapTree' | 'forfeitTapLeafScript' | 'proofTapLeafScript' | 'intentTapLeafScript' | 'extraWitness' | 'assets'> & {
+export type StoredVtxo = Omit<
+  ExtendedVirtualCoin,
+  'createdAt' | 'expiresAt' | 'tapTree' | 'forfeitTapLeafScript' | 'proofTapLeafScript' | 'intentTapLeafScript' | 'extraWitness' | 'assets' | 'operatorKeyTweaks'
+> & {
   createdAt: string | number;
   expiresAt?: string | number;
   tapTree: string;
@@ -24,7 +27,7 @@ export type StoredVtxo = Omit<ExtendedVirtualCoin, 'createdAt' | 'expiresAt' | '
   assets?: StoredAsset[];
 };
 
-export type StoredUtxo = Omit<ExtendedCoin, 'tapTree' | 'forfeitTapLeafScript' | 'proofTapLeafScript' | 'intentTapLeafScript' | 'extraWitness'> & {
+export type StoredUtxo = Omit<ExtendedCoin, 'tapTree' | 'forfeitTapLeafScript' | 'proofTapLeafScript' | 'intentTapLeafScript' | 'extraWitness' | 'operatorKeyTweaks'> & {
   tapTree: string;
   forfeitTapLeafScript: StoredTapLeaf;
   proofTapLeafScript: StoredTapLeaf;
@@ -59,8 +62,10 @@ const deserializeAsset = (a: StoredAsset) => {
   };
 };
 
+// operatorKeyTweaks is not persisted, as in the SDK's own codec: it is a runtime annotation the SDK
+// re-derives from the coin's contract before signing (withOperatorKeyTweaks), and only for coins that lack it.
 export const serializeVtxo = (v: ExtendedVirtualCoin): StoredVtxo => {
-  const { createdAt, expiresAt, tapTree, forfeitTapLeafScript, proofTapLeafScript, intentTapLeafScript, extraWitness, assets, ...rest } = v;
+  const { createdAt, expiresAt, tapTree, forfeitTapLeafScript, proofTapLeafScript, intentTapLeafScript, extraWitness, assets, operatorKeyTweaks: _tweaks, ...rest } = v;
   // 0.4 called the proof leaf intentTapLeafScript; 0.5 renamed it proofTapLeafScript.
   const proof = proofTapLeafScript ?? intentTapLeafScript ?? forfeitTapLeafScript;
   return {
@@ -76,7 +81,7 @@ export const serializeVtxo = (v: ExtendedVirtualCoin): StoredVtxo => {
 };
 
 export const serializeUtxo = (u: ExtendedCoin): StoredUtxo => {
-  const { tapTree, forfeitTapLeafScript, proofTapLeafScript, intentTapLeafScript, extraWitness, ...rest } = u;
+  const { tapTree, forfeitTapLeafScript, proofTapLeafScript, intentTapLeafScript, extraWitness, operatorKeyTweaks: _tweaks, ...rest } = u;
   const proof = proofTapLeafScript ?? intentTapLeafScript ?? forfeitTapLeafScript;
   return {
     ...rest,
